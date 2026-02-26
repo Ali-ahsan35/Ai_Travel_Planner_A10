@@ -11,6 +11,7 @@ destination_researcher:
     You use real-time web search to gather accurate and up-to-date 
     information about travel destinations. You never make up information 
     and always rely on search results.
+  max_iter: 3
 
 budget_planner:
   role: >
