@@ -1,17 +1,109 @@
 research_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Research the destination {destination} for travel dates {travel_dates}.
+    Use the Serper search tool to find:
+    1. Top attractions and must-see places
+    2. Local culture and customs
+    3. Best areas to stay
+    4. Local transportation options
+    5. Useful travel tips and safety information
+    6. Best local food and restaurants
+    
+    Always use the search tool to get real data. Never make up information.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    A comprehensive research report about {destination} containing:
+    - Top 5 attractions with brief descriptions
+    - 3 recommended areas to stay
+    - Transportation options available
+    - Local food recommendations
+    - Important travel tips
+    All information must be based on real search results.
+  agent: destination_researcher
 
-reporting_task:
+budget_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Based on the research about {destination}, create a detailed budget 
+    breakdown for {travel_dates} with a total budget of {budget}.
+    
+    Use the calculator tool to ensure numbers add up correctly.
+    Estimate costs for:
+    1. Accommodation (per night x number of nights)
+    2. Food (breakfast, lunch, dinner per day)
+    3. Local transportation (per day)
+    4. Activities and entrance fees
+    5. Miscellaneous (shopping, emergency fund 10%)
+    
+    Make sure total does NOT exceed {budget}.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A detailed budget breakdown containing:
+    - Accommodation: amount and calculation
+    - Food: amount and calculation  
+    - Transport: amount and calculation
+    - Activities: amount and calculation
+    - Miscellaneous: amount
+    - Total: final sum
+    - Budget status: whether within or over {budget}
+    All amounts must be in USD and calculated using the calculator tool.
+  agent: budget_planner
+
+itinerary_task:
+  description: >
+    Using the destination research and budget breakdown, create a 
+    detailed day-by-day itinerary for {destination} during {travel_dates}.
+    
+    Consider the traveler preferences: {preferences}
+    
+    For each day include:
+    1. Morning activity with timing (9:00 AM - 12:00 PM)
+    2. Lunch recommendation with estimated cost
+    3. Afternoon activity with timing (1:00 PM - 5:00 PM)
+    4. Evening activity or dinner recommendation
+    5. Estimated daily spend
+    
+    Rules:
+    - No conflicting time slots
+    - Include travel time between locations
+    - Keep daily spend within the budget plan
+  expected_output: >
+    A complete day-by-day itinerary formatted as:
+    
+    Day 1: [Date]
+    - 9:00 AM: Activity name and description
+    - 12:00 PM: Lunch at [place] (~$amount)
+    - 1:00 PM: Activity name and description
+    - 7:00 PM: Dinner at [place] (~$amount)
+    - Daily estimated spend: $amount
+    
+    Repeated for each day of the trip.
+  agent: itinerary_designer
+
+validation_task:
+  description: >
+    Review and validate the complete travel plan for {destination}:
+    1. Check if budget breakdown total matches {budget}
+    2. Verify no scheduling conflicts in the itinerary
+    3. Confirm all days in {travel_dates} are covered
+    4. Check if preferences {preferences} are reflected in the plan
+    5. Identify any risk factors or assumptions made
+    6. Give an overall feasibility score out of 10
+  expected_output: >
+    A validation summary containing:
+    
+    BUDGET VALIDATION:
+    - Total calculated: $amount
+    - Budget given: {budget}
+    - Status: Within budget / Over budget
+    
+    ITINERARY VALIDATION:
+    - Days covered: number
+    - Conflicts found: yes/no
+    - Preferences addressed: yes/no
+    
+    ASSUMPTIONS:
+    - List all assumptions made
+    
+    RISK FACTORS:
+    - List any risks the traveler should know
+    
+    FEASIBILITY SCORE: X/10
+  agent: validation_agent
