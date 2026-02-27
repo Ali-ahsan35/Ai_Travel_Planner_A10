@@ -1,3 +1,5 @@
 .env
 __pycache__/
 .DS_Store
+output/travel_plan.md
+output/execution.log

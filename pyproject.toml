@@ -5,7 +5,10 @@ description = "ai_travel_planner using crewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]==1.9.3"
+    "crewai[tools]==1.9.3",
+    "fastapi>=0.133.1",
+    "groq>=1.0.0",
+    "litellm>=1.75.3",
 ]
 
 [project.scripts]
