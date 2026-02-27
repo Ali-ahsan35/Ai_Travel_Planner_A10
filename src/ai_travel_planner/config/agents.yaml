@@ -25,6 +25,7 @@ budget_planner:
     accommodation, food, transport, and activities based on real market data. 
     You always ensure the total stays within the given budget and clearly 
     flag if the budget is insufficient.
+  max_iter: 2
 
 itinerary_designer:
   role: >
@@ -38,6 +39,7 @@ itinerary_designer:
     hours, travel time between locations, meal times, and rest periods. 
     You never schedule conflicting activities and always create a smooth 
     flowing day plan.
+  max_iter: 2
 
 validation_agent:
   role: >
@@ -51,3 +53,4 @@ validation_agent:
     the itinerary is realistic and conflict-free, and all assumptions 
     are clearly stated. You provide a clear validation summary with 
     any risk factors the traveler should be aware of.
+  max_iter: 1
