@@ -23,27 +23,33 @@ research_task:
 budget_task:
   description: >
     Based on the research about {destination}, create a detailed budget 
-    breakdown for {travel_dates} with a total budget of {budget}.
+    breakdown for {travel_dates} with total budget {budget}.
     
-    Use the calculator tool to ensure numbers add up correctly.
-    Estimate costs for:
-    1. Accommodation (per night x number of nights)
-    2. Food (breakfast, lunch, dinner per day)
-    3. Local transportation (per day)
-    4. Activities and entrance fees
-    5. Miscellaneous (shopping, emergency fund 10%)
+    IMPORTANT: Use realistic market prices for {destination}.
+    Allocate as close to {budget} as possible — do not leave more than 
+    10% of the budget unspent.
     
-    Make sure total does NOT exceed {budget}.
+    You MUST use the calculator_tool for ALL calculations.
+    Use it to calculate each line:
+    1. Accommodation: nights × rate
+    2. Food: days × daily rate  
+    3. Transport total
+    4. Activities total
+    5. Miscellaneous: subtotal × 0.10
+    6. Grand total: all five added together
+    
+    Search for real accommodation and food prices in {destination} 
+    before estimating costs. Use actual market rates found from search.
+    Total must NOT exceed {budget}.
   expected_output: >
-    A detailed budget breakdown containing:
-    - Accommodation: amount and calculation
-    - Food: amount and calculation  
-    - Transport: amount and calculation
-    - Activities: amount and calculation
-    - Miscellaneous: amount
-    - Total: final sum
-    - Budget status: whether within or over {budget}
-    All amounts must be in USD and calculated using the calculator tool.
+    Budget Breakdown:
+    - Accommodation: $X (X nights x $Y)
+    - Food: $X (X days x $Y)
+    - Transport: $X
+    - Activities: $X
+    - Miscellaneous: $X
+    - Total: $X (must be within 10% of {budget})
+    Status: Within / Over budget
   agent: budget_planner
 
 itinerary_task:
@@ -52,6 +58,10 @@ itinerary_task:
     detailed day-by-day itinerary for {destination} during {travel_dates}.
     
     Consider the traveler preferences: {preferences}
+    
+    IMPORTANT: You MUST create a plan for EVERY single day from the 
+    first date to the last date in {travel_dates}. Do not skip any day.
+    Count the total number of days first, then plan each one.
     
     For each day include:
     1. Morning activity with timing (9:00 AM - 12:00 PM)
@@ -64,46 +74,105 @@ itinerary_task:
     - No conflicting time slots
     - Include travel time between locations
     - Keep daily spend within the budget plan
+    - EVERY day must be covered, no exceptions
   expected_output: >
     A complete day-by-day itinerary formatted as:
     
     Day 1: [Date]
-    - 9:00 AM: Activity name and description
-    - 12:00 PM: Lunch at [place] (~$amount)
-    - 1:00 PM: Activity name and description
-    - 7:00 PM: Dinner at [place] (~$amount)
-    - Daily estimated spend: $amount
+    - 9:00 AM: Activity (~$X entrance)
+    - 12:00 PM: Lunch at [place] (~$X)
+    - 1:00 PM: Activity (~$X entrance)
+    - 7:00 PM: Dinner at [place] (~$X)
+    - Daily spend: Accommodation $X + Food $X + Transport $X + Activities $X = $TOTAL
     
-    Repeated for each day of the trip.
+    Repeated for EVERY day of the trip with no days skipped.
+    End with total estimated spend for entire trip.
   agent: itinerary_designer
 
 validation_task:
   description: >
-    Review and validate the complete travel plan for {destination}:
-    1. Check if budget breakdown total matches {budget}
-    2. Verify no scheduling conflicts in the itinerary
-    3. Confirm all days in {travel_dates} are covered
-    4. Check if preferences {preferences} are reflected in the plan
-    5. Identify any risk factors or assumptions made
-    6. Give an overall feasibility score out of 10
+    Compile the final travel plan for {destination}. Use the research, 
+    budget, and itinerary from previous agents. Write all sections completely.
   expected_output: >
-    A validation summary containing:
-    
-    BUDGET VALIDATION:
-    - Total calculated: $amount
-    - Budget given: {budget}
-    - Status: Within budget / Over budget
-    
-    ITINERARY VALIDATION:
-    - Days covered: number
-    - Conflicts found: yes/no
-    - Preferences addressed: yes/no
-    
-    ASSUMPTIONS:
-    - List all assumptions made
-    
-    RISK FACTORS:
-    - List any risks the traveler should know
-    
-    FEASIBILITY SCORE: X/10
+    # Travel Plan: {destination}
+
+    | | |
+    |---|---|
+    | **Travel Dates** | {travel_dates} |
+    | **Total Budget** | {budget} |
+
+    ---
+
+    ## Destination Overview
+    > [2 sentences describing the destination and why it's worth visiting]
+
+    **Top Attractions:**
+    - [Attraction 1]
+    - [Attraction 2]
+    - [Attraction 3]
+
+    **Quick Tips:**
+    - Transport: [how to get around]
+    - Must-try food: [2-3 local dishes]
+    - Key tip: [one important travel tip]
+
+    ---
+
+    ## Budget Breakdown
+
+    | Category | Calculation | Amount |
+    |----------|-------------|-------:|
+    | Accommodation | X nights × $Y/night | $X |
+    | Food | X days × $Y/day | $X |
+    | Transport | estimated total | $X |
+    | Activities | estimated total | $X |
+    | Miscellaneous | 10% emergency fund | $X |
+    | **TOTAL** | | **$X** |
+
+
+    ---
+
+    ## Day-wise Itinerary
+
+    ### Day 1 — [Full Date]
+    | Time | Activity |
+    -|------|----------|-----:
+    -| 9:00 AM | [Morning activity] 
+    -| 12:00 PM | Lunch at [place] 
+    -| 1:00 PM | [Afternoon activity] 
+    -| 7:00 PM | Dinner at [place] 
+
+
+    ### Day 2 — [Full Date]
+    | Time | Activity |
+    |------|----------|-----:
+    | 9:00 AM | [Morning activity] 
+    | 12:00 PM | Lunch at [place] 
+    | 1:00 PM | [Afternoon activity] 
+    | 7:00 PM | Dinner at [place] 
+
+
+    (repeat for all days)
+
+    ---
+
+    ## Validation Summary
+
+    | Check | Status | Detail |
+    |-------|--------|--------|
+    | Budget | Within budget | $X of $Y used |
+    | Days Covered | Complete | X days planned |
+    | Conflicts | None found | Schedule is clean |
+    | Preferences | Addressed | {preferences} |
+
+    ** Assumptions:**
+    - [assumption 1]
+    - [assumption 2]
+
+    ** Risk Factors:**
+    - [risk 1]
+    - [risk 2]
+
+    ---
+    ### Feasibility Score: X/10
   agent: validation_agent
