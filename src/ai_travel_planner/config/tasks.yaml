@@ -37,7 +37,7 @@ budget_task:
     4. Activities total
     5. Miscellaneous: subtotal × 0.10
     6. Grand total: all five added together
-    
+
     Search for real accommodation and food prices in {destination} 
     before estimating costs. Use actual market rates found from search.
     Total must NOT exceed {budget}.
@@ -96,10 +96,8 @@ validation_task:
   expected_output: >
     # Travel Plan: {destination}
 
-    | | |
-    |---|---|
-    | **Travel Dates** | {travel_dates} |
-    | **Total Budget** | {budget} |
+    **Travel Dates** | {travel_dates} 
+    **Total Budget** | {budget}
 
     ---
 
@@ -136,16 +134,16 @@ validation_task:
 
     ### Day 1 — [Full Date]
     | Time | Activity |
-    -|------|----------|-----:
-    -| 9:00 AM | [Morning activity] 
-    -| 12:00 PM | Lunch at [place] 
-    -| 1:00 PM | [Afternoon activity] 
-    -| 7:00 PM | Dinner at [place] 
+    |----------|-----:
+    | 9:00 AM | [Morning activity] 
+    | 12:00 PM | Lunch at [place] 
+    | 1:00 PM | [Afternoon activity] 
+    | 7:00 PM | Dinner at [place]
 
 
     ### Day 2 — [Full Date]
     | Time | Activity |
-    |------|----------|-----:
+    |----------|-----:
     | 9:00 AM | [Morning activity] 
     | 12:00 PM | Lunch at [place] 
     | 1:00 PM | [Afternoon activity] 
@@ -165,13 +163,16 @@ validation_task:
     | Conflicts | None found | Schedule is clean |
     | Preferences | Addressed | {preferences} |
 
-    ** Assumptions:**
-    - [assumption 1]
-    - [assumption 2]
+    > 💡 Budget Status: **Within budget** — $X remaining
 
-    ** Risk Factors:**
-    - [risk 1]
-    - [risk 2]
+    **Assumptions:**
+    - Accommodation and food prices based on real-time web search results
+    - All budget calculations verified using calculator tool
+    - Exchange rates may fluctuate during {travel_dates}
+
+    **Risk Factors:**
+    - [risk specific to {destination}]
+    - [risk specific to {destination}]
 
     ---
     ### Feasibility Score: X/10
