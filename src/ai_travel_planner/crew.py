@@ -4,9 +4,8 @@ from crewai import Agent, Task, Crew, Process
 from crewai.project import CrewBase, agent, task, crew
 from ai_travel_planner.tools.custom_tool import SerperSearchTool, CalculatorTool
 from crewai import Agent, Task, Crew, Process, LLM
-# ─────────────────────────────────────────
+
 # LOGGING SETUP
-# ─────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -18,9 +17,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# ─────────────────────────────────────────
 # CREW CLASS
-# ─────────────────────────────────────────
 @CrewBase
 class AiTravelPlanner():
     """AI Travel Planner Crew"""
@@ -28,21 +25,17 @@ class AiTravelPlanner():
     agents_config = "config/agents.yaml"
     tasks_config = "config/tasks.yaml"
 
-    # ─────────────────────────────────────────
     # TOOLS
-    # ─────────────────────────────────────────
     def __init__(self):
         self.serper_tool = SerperSearchTool()
         self.calculator_tool = CalculatorTool()
         self.llm = LLM(
-            model="groq/llama-3.3-70b-versatile",
+            model="groq/meta-llama/llama-4-scout-17b-16e-instruct",
             api_key=os.getenv("GROQ_API_KEY")
         )
         logger.info("Tools initialized: SerperSearchTool, CalculatorTool")
 
-    # ─────────────────────────────────────────
     # AGENTS
-    # ─────────────────────────────────────────
     @agent
     def destination_researcher(self) -> Agent:
         logger.info("Initializing Destination Researcher agent")
@@ -58,7 +51,7 @@ class AiTravelPlanner():
         logger.info("Initializing Budget Planner agent")
         return Agent(
             config=self.agents_config["budget_planner"],
-            tools=[self.serper_tool, self.calculator_tool],
+            tools=[self.calculator_tool, self.serper_tool],
             verbose=True,
             llm=self.llm
         )
@@ -83,41 +76,35 @@ class AiTravelPlanner():
             llm=self.llm
         )
 
-    # ─────────────────────────────────────────
+
     # TASKS
-    # ─────────────────────────────────────────
     @task
     def research_task(self) -> Task:
         logger.info("Creating research task")
         return Task(
             config=self.tasks_config["research_task"],
         )
-
+    
     @task
     def budget_task(self) -> Task:
-        logger.info("Creating budget task")
         return Task(
             config=self.tasks_config["budget_task"],
         )
 
     @task
     def itinerary_task(self) -> Task:
-        logger.info("Creating itinerary task")
         return Task(
             config=self.tasks_config["itinerary_task"],
         )
 
     @task
     def validation_task(self) -> Task:
-        logger.info("Creating validation task")
         return Task(
             config=self.tasks_config["validation_task"],
             output_file="output/travel_plan.md"
         )
 
-    # ─────────────────────────────────────────
     # CREW
-    # ─────────────────────────────────────────
     @crew
     def crew(self) -> Crew:
         logger.info("Assembling the travel planner crew")
