@@ -1,94 +1,110 @@
 #!/usr/bin/env python
 import sys
-import warnings
-
+import logging
 from datetime import datetime
-
+from dotenv import load_dotenv
 from ai_travel_planner.crew import AiTravelPlanner
+import warnings
+warnings.filterwarnings("ignore")
+import logging
+logging.getLogger("litellm").setLevel(logging.ERROR)
 
-warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
+# Load environment variables from .env file
+load_dotenv()
 
-# This main file is intended to be a way for you to run your
-# crew locally, so refrain from adding unnecessary logic into this file.
-# Replace with inputs you want to test with, it will automatically
-# interpolate any tasks and agents information
+logger = logging.getLogger(__name__)
 
+
+# GET USER INPUT
+def get_user_input():
+    print("\n" + "="*50)
+    print("   Welcome to AI Travel Planner 🌍")
+    print("="*50 + "\n")
+
+    destination = input("Enter your destination: ").strip()
+    while not destination:
+        print("Destination cannot be empty!")
+        destination = input("Enter your destination: ").strip()
+
+    travel_dates = input("Enter travel dates (e.g. Jan 10 to Jan 15 2025): ").strip()
+    while not travel_dates:
+        print("Travel dates cannot be empty!")
+        travel_dates = input("Enter travel dates: ").strip()
+
+    budget = input("Enter your total budget (e.g. $1000): ").strip()
+    while not budget:
+        print("Budget cannot be empty!")
+        budget = input("Enter your total budget: ").strip()
+
+    preferences = input("Enter your preferences (optional, press Enter to skip): ").strip()
+    if not preferences:
+        preferences = "No specific preferences provided"
+
+    return {
+        "destination": destination,
+        "travel_dates": travel_dates,
+        "budget": budget,
+        "preferences": preferences
+    }
+
+
+# DISPLAY INPUTS
+def display_inputs(inputs):
+    print("\n" + "="*50)
+    print("   Your Travel Details")
+    print("="*50)
+    print(f"  Destination  : {inputs['destination']}")
+    print(f"  Travel Dates : {inputs['travel_dates']}")
+    print(f"  Budget       : {inputs['budget']}")
+    print(f"  Preferences  : {inputs['preferences']}")
+    print("="*50 + "\n")
+
+
+# RUN THE CREW
 def run():
-    """
-    Run the crew.
-    """
-    inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
-    }
-
     try:
-        AiTravelPlanner().crew().kickoff(inputs=inputs)
-    except Exception as e:
-        raise Exception(f"An error occurred while running the crew: {e}")
+        # Get input from user
+        inputs = get_user_input()
 
+        # Show what user entered
+        display_inputs(inputs)
 
-def train():
-    """
-    Train the crew for a given number of iterations.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        'current_year': str(datetime.now().year)
-    }
-    try:
-        AiTravelPlanner().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
+        print("Starting AI Travel Planner... This may take a few minutes.\n")
+        logger.info(f"Starting travel planning for: {inputs['destination']}")
 
-    except Exception as e:
-        raise Exception(f"An error occurred while training the crew: {e}")
+        # Record start time
+        start_time = datetime.now()
 
-def replay():
-    """
-    Replay the crew execution from a specific task.
-    """
-    try:
-        AiTravelPlanner().crew().replay(task_id=sys.argv[1])
+        with open('output/travel_plan.md', 'w') as f:
+            f.write('')
 
-    except Exception as e:
-        raise Exception(f"An error occurred while replaying the crew: {e}")
-
-def test():
-    """
-    Test the crew execution and returns the results.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
-    }
-
-    try:
-        AiTravelPlanner().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
-
-    except Exception as e:
-        raise Exception(f"An error occurred while testing the crew: {e}")
-
-def run_with_trigger():
-    """
-    Run the crew with trigger payload.
-    """
-    import json
-
-    if len(sys.argv) < 2:
-        raise Exception("No trigger payload provided. Please provide JSON payload as argument.")
-
-    try:
-        trigger_payload = json.loads(sys.argv[1])
-    except json.JSONDecodeError:
-        raise Exception("Invalid JSON payload provided as argument")
-
-    inputs = {
-        "crewai_trigger_payload": trigger_payload,
-        "topic": "",
-        "current_year": ""
-    }
-
-    try:
+        # Run the crew with user inputs
         result = AiTravelPlanner().crew().kickoff(inputs=inputs)
-        return result
+
+        # Record end time
+        end_time = datetime.now()
+        duration = (end_time - start_time).seconds
+
+        print("\n" + "="*50)
+        print("   Travel Plan Generated Successfully!")
+        print("="*50)
+        print(f"\n{result}\n")
+        print(f"Time taken: {duration} seconds")
+        print("Full plan saved to: output/travel_plan.md")
+        print("Execution log saved to: output/execution.log")
+        logger.info(f"Travel planning completed in {duration} seconds")
+
+    except KeyboardInterrupt:
+        print("\n\nProgram interrupted by user.")
+        sys.exit(0)
+
     except Exception as e:
-        raise Exception(f"An error occurred while running the crew with trigger: {e}")
+        logger.error(f"An error occurred: {str(e)}")
+        print(f"\nError: {str(e)}")
+        print("Please check output/execution.log for details.")
+        sys.exit(1)
+
+
+# ENTRY POINT
+if __name__ == "__main__":
+    run()
